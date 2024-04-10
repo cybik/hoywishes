@@ -57,7 +57,7 @@ pub enum Game {
     /// Genshin Impact
 
     #[strum(serialize = "yuanshen")]
-    Genshin, /// 100: Beginner; 200: Permanent; 3xx: Event; 301: Character; 302: Weapon;
+    Genshin, /// 100: Beginner; 200: Permanent; 3xx: Event; 301: Character; 302: Weapon
 
     /// Honkai: Star Rail
     #[strum(serialize = "hkrpg")]
