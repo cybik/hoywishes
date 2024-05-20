@@ -13,5 +13,6 @@ use commands::*;
 // TODO: use tracing library
 
 fn main() -> anyhow::Result<()> {
-    Cli::parse().command.execute()
+    let _ = Cli::parse().command.execute();
+    Ok(())
 }

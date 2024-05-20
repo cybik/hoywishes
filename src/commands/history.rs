@@ -101,11 +101,13 @@ impl HistoryArgs {
             ]
         );
     }
-    pub fn execute(&self) -> anyhow::Result<()> {
+    pub fn execute(&self) -> anyhow::Result<Vec<String>> {
         self.init_logger();
         if !self.game_path.exists() {
             anyhow::bail!("{}", "Given game path doesn't exist".bold().red());
         }
+
+        let mut acc_history_urls : Vec<String> = Vec::new();
 
         // Iterate over game installation files and folders
         let _filter = self.game_path.to_str().unwrap().to_owned() + format!("/{}", consts::cache_dir()).as_str();
@@ -151,9 +153,11 @@ impl HistoryArgs {
                                     print_url("", urls.0.last().unwrap(), self.url_mode, urls.1);
                                     let mut clip = ClipboardContext::new().unwrap();
                                     clip.set_contents(urls.0.last().unwrap().into()).unwrap();
+                                    acc_history_urls.push(urls.0.last().unwrap().clone());
                                 } else {
                                     for url in urls.0 {
                                         print_url("- ", &url, self.url_mode, urls.1);
+                                        acc_history_urls.push(url.clone());
                                     }
                                 }
                             }
@@ -168,6 +172,6 @@ impl HistoryArgs {
             }
         }
 
-        Ok(())
+        Ok(acc_history_urls)
     }
 }

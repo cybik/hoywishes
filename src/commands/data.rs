@@ -92,7 +92,7 @@ impl DataArgs {
             ]
         );
     }
-    pub fn execute(&self) -> anyhow::Result<()> {
+    pub fn execute(&self) -> anyhow::Result<Vec<String>> {
         self.init_logger();
         if !self.known_url.is_empty() {
             process_url_func(self.known_url.clone(), self);
@@ -126,7 +126,7 @@ impl DataArgs {
                 None => {}
             }
         }
-        Ok(())
+        Ok(Vec::with_capacity(256))
     }
 }
 

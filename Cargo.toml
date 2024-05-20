@@ -39,3 +39,6 @@ rouille = { version = "3.6" }
 log = { version = "0.4.20" }
 simplelog = { version = "0.12.1" }
 log_buffer = "1.2.0"
+
+# quickwebbe
+maud = { version = "0.26.0" }
