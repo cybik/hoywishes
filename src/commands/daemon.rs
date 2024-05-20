@@ -1,18 +1,27 @@
-use std::env::args;
-use std::io::{Cursor, Seek};
-#[macro_use]
+use std::io::{Cursor};
+
+//#[macro_use]
 use rouille;
 
 /*
+use std::env::args;
 use rouille::{Request, websocket};
 use crate::commands;
 use crate::commands::history;
 use log_buffer::LogBuffer;
 use crate::commands::Command::History;
+use std::io::{Seek};
+use crate::commands::data::DataArgs;
+use log_buffer;
+use json;
+
+// App Identifiers
+const QAL: &str = "wishget";
+const ORG: &str = "moe.launcher";
 */
 use rouille::Response;
 use rouille::router;
-use maud::html;
+use maud::{html, PreEscaped, DOCTYPE};
 
 use strum::Display;
 extern crate reqwest;
@@ -20,20 +29,15 @@ use colored::Colorize;
 
 use std::path::PathBuf;
 use clap::{Args, ValueEnum};
-use json;
 use crate::commands::history::{HistoryArgs, Mode};
 
 // App Identifiers
-const QAL: &str = "wishget";
-const ORG: &str = "moe.launcher";
 const WTT: &str = "A Gacha Wish Tracking Tool";
 
 use std::io::{Read};
 use log;
 use log::LevelFilter;
 use simplelog::{ColorChoice, CombinedLogger, Config, ConfigBuilder, TerminalMode, TermLogger, WriteLogger};
-use log_buffer;
-use crate::commands::data::DataArgs;
 
 #[derive(Args)]
 pub struct DaemonArgs {
@@ -122,52 +126,56 @@ impl DaemonArgs {
         //response_str
     }
 
+    fn get_html(history: String) -> PreEscaped<String> {
+        html!{
+            html {
+                head {
+                    (DOCTYPE)
+                    title {
+                        (WTT)
+                    }
+                    meta charset="utf-8";
+                }
+                body {
+                    h1 { "Target Links" }
+                    ul {
+                        li {a
+                            href=(history)
+                            target="_blank"
+                            rel="noopener noreferrer" {
+                                "Basic"
+                            }
+                        }
+                        li {a
+                            href=(history+"#/log")
+                            target="_blank"
+                            rel="noopener noreferrer" {
+                                "Direct Log"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     pub fn execute(&self) -> anyhow::Result<Vec<String>> {
         let mut target = Vec::with_capacity(1024);
         let mut cur : Cursor<Vec<u8>> = Cursor::new(target.clone());
-        let copy_path : PathBuf = self.game_path.clone();
+        let cpath : PathBuf = self.game_path.clone();
         self.init_logger(cur.clone());
         cur.read(&mut target).expect("oops").to_string();
         eprintln!("{}\n---", "Starting Daemon".bold().green());
         rouille::start_server(self.generate_addr(), move |request| {
             router!(request,
                 (GET) (/) => {
-                    eprintln!("oom");
                     Response::empty_404()
                 },
                 (GET) (/history/text) => {
-                    eprintln!("moo");
-                    let history = Self::get_history(copy_path.clone());
-                    Response::text(format!("{history}"))
+                    Response::text(Self::get_history(cpath.clone()))
                 },
                 (GET) (/history/html) => {
-                    eprintln!("moo");
-                    let history = Self::get_history(copy_path.clone());
-                    let history_log = format!("{history}#/log");
-                    let quickhtml = html!{
-                        html {
-                            body {
-                                h1 { "Target Links" }
-                                ul {
-                                    li {a
-                                        href=(history)
-                                        target="_blank"
-                                        rel="noopener noreferrer" {
-                                            "Basic"
-                                        }
-                                    }
-                                    li {a
-                                        href=(history_log)
-                                        target="_blank"
-                                        rel="noopener noreferrer" {
-                                            "Direct Log"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    };
-                    Response::html(quickhtml.into_string())
+                    Response::html(Self::get_html(Self::get_history(cpath.clone())).into_string())
                 },
                 (GET) (/data) => {
                     Response::text("Data Cache Preview is unimplemented for now")
@@ -178,6 +186,5 @@ impl DaemonArgs {
                 _ => Response::empty_404()
             )
         });
-        Ok(Vec::with_capacity(256))
     }
 }

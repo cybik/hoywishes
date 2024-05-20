@@ -1,4 +1,3 @@
-#[macro_use]
 extern crate rouille;
 extern crate simplelog;
 
