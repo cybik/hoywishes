@@ -19,6 +19,10 @@ use json;
 const QAL: &str = "wishget";
 const ORG: &str = "moe.launcher";
 */
+
+extern crate serde;
+use serde::{Serialize};
+
 use rouille::Response;
 use rouille::router;
 use maud::{html, PreEscaped, DOCTYPE};
@@ -71,12 +75,17 @@ pub enum Game {
     Unsupported,
 }
 
+#[derive(Serialize)]
+struct DaemonJsonOutStruct {
+    url: String
+}
+
 impl DaemonArgs {
     fn generate_addr(&self) -> String {
         let mut target : String = self.hostname.clone();
         target.push(':');
         target.push_str(self.port.to_string().as_str());
-        eprintln!("http://{target}/history/html");
+        eprintln!("http://{target}/");
         return target;
     }
     fn init_logger(&self, cur: Cursor<Vec<u8>>) {
@@ -98,6 +107,10 @@ impl DaemonArgs {
                 )
             ]
         );
+    }
+
+    fn get_json(incoming: String) {
+
     }
 
     fn get_history(copy_path: PathBuf) -> String {
@@ -124,6 +137,61 @@ impl DaemonArgs {
             }
         }
         //response_str
+    }
+
+    fn get_landing_html() -> PreEscaped<String> {
+        html!{
+            html {
+                head {
+                    (DOCTYPE)
+                    title {
+                        (WTT)
+                    }
+                    link
+                        rel="stylesheet"
+                        href="https://fonts.googleapis.com/css?family=Open+Sans"
+                    ;
+                    (PreEscaped("<style>body {font-family: \"Open Sans\", serif;}</style>"))
+                }
+                body {
+                    h2 { "Data Commands" }
+                    ul {
+                        li {
+                            h4 { "History" }
+                            ul {
+                                li {a
+                                    href="/history/json"
+                                    target="_blank"
+                                    rel="noopener noreferrer" {
+                                        "json"
+                                    }
+                                }
+                                li {a
+                                    href="/history/html"
+                                    target="_blank"
+                                    rel="noopener noreferrer" {
+                                        "HTML"
+                                    }
+                                }
+                                li {a
+                                    href="/history/text"
+                                    target="_blank"
+                                    rel="noopener noreferrer" {
+                                        "Text"
+                                    }
+                                }
+                            }
+                        }
+                        li {
+                            h4 { "Data" }
+                            ul {
+                                li { "unsupported" }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fn get_html(history: String) -> PreEscaped<String> {
@@ -189,7 +257,10 @@ impl DaemonArgs {
         rouille::start_server(self.generate_addr(), move |request| {
             router!(request,
                 (GET) (/) => {
-                    Response::empty_404()
+                    Response::html(Self::get_landing_html())
+                },
+                (GET) (/history/json) => {
+                    Response::json(&DaemonJsonOutStruct {url: Self::get_history(cpath.clone())})
                 },
                 (GET) (/history/text) => {
                     Response::text(Self::get_history(cpath.clone()))

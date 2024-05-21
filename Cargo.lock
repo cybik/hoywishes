@@ -2180,6 +2180,8 @@ dependencies = [
  "open",
  "reqwest",
  "rouille",
+ "serde",
+ "serde_derive",
  "serde_json",
  "simplelog",
  "spinoff",
