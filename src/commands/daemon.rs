@@ -134,10 +134,16 @@ impl DaemonArgs {
                     title {
                         (WTT)
                     }
+                    link
+                        rel="stylesheet"
+                        href="https://fonts.googleapis.com/css?family=Open+Sans"
+                    ;
+                    (PreEscaped("<style>body {font-family: \"Open Sans\", serif;}</style>"))
                     meta charset="utf-8";
+                    meta id="historyurl" content=(history);
                 }
                 body {
-                    h1 { "Target Links" }
+                    h2 { "Target Links" }
                     ul {
                         li {a
                             href=(history)
@@ -153,6 +159,20 @@ impl DaemonArgs {
                                 "Direct Log"
                             }
                         }
+                    }
+                    p {
+                        input   type="button"
+                                value="Copy Link to Clipboard"
+                                onclick="navigator.clipboard.writeText(\
+                                            document.getElementsByTagName('meta')\
+                                                    .namedItem('historyurl')\
+                                                    .content\
+                                            );";
+                    }
+                    p {
+                        input   type="button"
+                                value="Reload wish URL"
+                                onclick="window.location.reload();";
                     }
                 }
             }
