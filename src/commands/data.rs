@@ -54,14 +54,18 @@ pub struct DataArgs {
 #[allow(clippy::upper_case_acronyms)]
 #[derive(Clone, Copy, ValueEnum, Display)]
 pub enum Game {
-    /// Genshin Impact
 
+    /// Genshin Impact
     #[strum(serialize = "yuanshen")]
     Genshin, /// 100: Beginner; 200: Permanent; 3xx: Event; 301: Character; 302: Weapon
 
     /// Honkai: Star Rail
     #[strum(serialize = "hkrpg")]
     HSR,     /// 1:  Permanent; 2: Beginner;    1x: Event;  11: Character;  12: Weapon
+
+    /// Wuthering Waves
+    #[strum(serialize = "wuwa")]
+    //WuWa,     /// TODO: identify
 
     /// Unsupported
     Unsupported,
@@ -152,6 +156,7 @@ fn get_list_of_gacha_types(game: Game, first_type: &String, process_all: bool) -
             Game::HSR => {
                 [String::from("1"), String::from("2"), String::from("11"), String::from("12")].to_vec()
             }
+            //Game::WuWa => panic!("Why even"),
             Game::Unsupported => panic!("Why even")
         },
         false => [format!("{first_type}")].to_vec()

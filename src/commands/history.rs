@@ -19,6 +19,8 @@ use log::LevelFilter;
 use simplelog::{ColorChoice, CombinedLogger, Config, ConfigBuilder, SimpleLogger, TerminalMode, TermLogger, WriteLogger};
 use log_buffer;
 
+use crate::commands::providers;
+
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
 pub enum Mode {
     History,
@@ -58,6 +60,7 @@ fn print_history_url(prompt: &str, url: &String, game: Option<Game>) {
         None => "", Some(the_game) => match the_game {
             Game::Genshin => "#/log",
             Game::HSR => "",
+            //Game::WuWa => "",
             Game::Unsupported => ""
         }
     });
