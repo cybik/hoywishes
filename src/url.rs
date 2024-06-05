@@ -2,6 +2,7 @@ use std::path::Path;
 
 use crate::commands::data::Game;
 
+use log::{info, LevelFilter};
 use url::{Url};
 
 /// Try to parse wishes URLs from the given data_2 file path
@@ -12,11 +13,8 @@ pub fn parse_wishes_urls(data_path: impl AsRef<Path>) -> anyhow::Result<(Vec<Str
     let data = std::fs::read(data_path)?;
     let data = String::from_utf8_lossy(&data);
 
-    // TODO: somehow URLs that are actually irrelevant get caught up. Investigate.
-    let urls = data.split('\n').rev()
-        // Find last line with part of url we need
-        .filter(|line| line.contains("gacha-v"))
-        .filter(|line| line.contains("index.html"))
+    // First pass: find what we think are URLs?
+    let urls_meta = data.split('\n').rev()
 
         // And if we found one - split it by \0 char
         .filter_map(|url| url.split('\0')
@@ -32,6 +30,14 @@ pub fn parse_wishes_urls(data_path: impl AsRef<Path>) -> anyhow::Result<(Vec<Str
 
         // Convert found URLs to the vector
         .collect::<Vec<String>>();
+
+    // Second pass: get the ones we want based on filter detection.
+    let urls = urls_meta.iter()
+        // Find last line with part of url we need
+        .filter(|line| line.as_str().contains("gacha-v") && line.as_str().contains("index.html"))
+        .map(|url| url.to_string())
+        .collect::<Vec<String>>();
+
     // Rust memory model, yey
     let first_url = match urls.is_empty() {
         false => Some(urls[0].clone()),

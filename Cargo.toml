@@ -44,3 +44,10 @@ serde_derive = "1.0.202"
 
 # quickwebbe
 maud = { version = "0.26.0" }
+
+# gui
+native-dialog = "0.7.0"
+freya = "0.2.2"
+dioxus = { version = "0.5", features = ["macro", "hooks"], default-features = false }
+
+lazy_static = "0.2"

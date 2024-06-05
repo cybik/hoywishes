@@ -11,13 +11,13 @@ use copypasta_ext::x11_fork::ClipboardContext;
 use crate::commands::consts;
 use crate::commands::data::Game;
 
-use log::{info, error, Log};
+use log::{info, error};
 
-use std::io::{BufWriter, Read};
+//use std::io::{BufWriter, Read};
 use log;
 use log::LevelFilter;
-use simplelog::{ColorChoice, CombinedLogger, Config, ConfigBuilder, SimpleLogger, TerminalMode, TermLogger, WriteLogger};
-use log_buffer;
+use simplelog::{ColorChoice, CombinedLogger, ConfigBuilder, TerminalMode, TermLogger, /*Config, SimpleLogger, WriteLogger*/};
+//use log_buffer;
 
 #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, ValueEnum)]
 pub enum Mode {

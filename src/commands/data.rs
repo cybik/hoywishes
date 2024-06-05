@@ -17,11 +17,11 @@ use directories::ProjectDirs;
 use spinoff::{Spinner, spinners, Color, Streams};
 use crate::commands::consts;
 
-use std::io::{BufWriter, Read};
+//use std::io::{BufWriter, Read};
 use log;
 use log::LevelFilter;
-use simplelog::{ColorChoice, CombinedLogger, Config, ConfigBuilder, SimpleLogger, TerminalMode, TermLogger, WriteLogger};
-use log_buffer;
+use simplelog::{ColorChoice, CombinedLogger, ConfigBuilder, TerminalMode, TermLogger, /*Config, SimpleLogger, WriteLogger*/};
+//use log_buffer;
 
 // App Identifiers
 const QAL: &str = "wishget";
