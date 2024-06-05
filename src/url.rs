@@ -2,7 +2,6 @@ use std::path::Path;
 
 use crate::commands::data::Game;
 
-use log::{info, LevelFilter};
 use url::{Url};
 
 /// Try to parse wishes URLs from the given data_2 file path
@@ -34,7 +33,7 @@ pub fn parse_wishes_urls(data_path: impl AsRef<Path>) -> anyhow::Result<(Vec<Str
     // Second pass: get the ones we want based on filter detection.
     let urls = urls_meta.iter()
         // Find last line with part of url we need
-        .filter(|line| line.as_str().contains("gacha-v") && line.as_str().contains("index.html"))
+        .filter(|line| line.contains("gacha-v") && line.contains("index.html"))
         .map(|url| url.to_string())
         .collect::<Vec<String>>();
 
