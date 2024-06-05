@@ -33,6 +33,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MY_OWN_DAMN_TOKEN }}
         with:
           RUSTTARGET: ${{ matrix.target }}
-          TOOLCHAIN_VERSION: 1.70.0
+          TOOLCHAIN_VERSION: 1.73.0
           UPLOAD_MODE: ${{ github.event_name == 'release' && 'release' || 'none' }}
           ARCHIVE_NAME: hoywishes-${{ matrix.target }}
