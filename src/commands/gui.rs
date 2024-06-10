@@ -1,3 +1,4 @@
+use std::path::PathBuf;
 //use lazy_static::lazy_static;
 //use std::path::{Path, PathBuf};
 use clap::Args;
@@ -17,16 +18,16 @@ use freya::prelude::*;
 pub struct GuiArgs {
 }
 
-fn freya() -> Element {
-    let mut path_sig = use_signal(||
-        FileDialog::new()
-            .set_title("Get Dir :: SIG")
-            .set_location("${HOME}")
-            .show_open_single_dir()
-            .unwrap()
-    );
+fn run_file_dialog() -> Option<PathBuf> {
+    FileDialog::new()
+        .set_title("Get Dir :: SIG")
+        .set_location("${HOME}")
+        .show_open_single_dir()
+        .unwrap()
+}
 
-    let path = match path_sig() {
+fn extract_path_from_signal(path_sig: Signal<Option<PathBuf>>) -> Option<PathBuf> {
+    match path_sig() {
         Some(path) => {
             let pathed = path.to_str().unwrap();
             info!("Directory selected: {pathed}");
@@ -36,7 +37,13 @@ fn freya() -> Element {
             // noop
             None
         },
-    };
+    }
+}
+
+fn freya() -> Element {
+    let mut path_sig = use_signal(|| run_file_dialog() );
+    let path = extract_path_from_signal(path_sig);
+    let mut path_string = use_signal(||path.unwrap().display().to_string());
 
     let game_sel_values = use_hook(|| {
         vec![
@@ -76,6 +83,27 @@ fn freya() -> Element {
             cross_align: "center",
             direction: "Vertical",
             opacity: "100%",
+            rect {
+                height: "10%",
+                width: "100%",
+                name: "path_select",
+                direction: "horizontal",
+                main_align: "justified",
+                cross_align: "justified",
+                label {
+                    "Target Path: "
+                }
+                label {
+                    "{path_string.read()}"
+                }
+                Button {
+                    onclick: move |_| {
+                        path_sig.set(run_file_dialog().clone());
+                        path_string.set(extract_path_from_signal(path_sig).unwrap().display().to_string());
+                    },
+                    label { "Change Target Directory" }
+                }
+            }
             rect {
                 height: "10%",
                 width: "100%",

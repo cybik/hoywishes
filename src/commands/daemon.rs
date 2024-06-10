@@ -109,10 +109,6 @@ impl DaemonArgs {
         );
     }
 
-    fn get_json(incoming: String) {
-
-    }
-
     fn get_history(copy_path: PathBuf) -> String {
         //let mut history : History
         //let mut response_str : String = String::from("");
