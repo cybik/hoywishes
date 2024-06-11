@@ -1,5 +1,5 @@
 use std::fs;
-use std::fs::{OpenOptions};
+use std::fs::OpenOptions;
 use std::io::Write;
 use crate::url::{build_data_url, parse_wishes_urls};
 
@@ -14,19 +14,19 @@ use json;
 use glob::{glob, Paths, PatternError};
 use colored::Colorize;
 use directories::ProjectDirs;
-use spinoff::{Spinner, spinners, Color, Streams};
+use spinoff::{Color, Spinner, spinners, Streams};
 use crate::commands::consts;
 
 //use std::io::{BufWriter, Read};
 use log;
 use log::LevelFilter;
 use simplelog::{ColorChoice, CombinedLogger, ConfigBuilder, TerminalMode, TermLogger, /*Config, SimpleLogger, WriteLogger*/};
+use crate::commands::consts::WTT;
 //use log_buffer;
 
 // App Identifiers
 const QAL: &str = "wishget";
 const ORG: &str = "moe.launcher";
-const WTT: &str = "A Gacha Wish Tracking Tool";
 
 #[derive(Args)]
 pub struct DataArgs {
