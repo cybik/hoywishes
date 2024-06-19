@@ -25,7 +25,10 @@ jobs:
             archive: zip
     steps:
       - uses: actions/checkout@master
-
+      - uses: actions/setup-python@v5
+        if: ${{ matrix.target != 'x86_64-apple-darwin' }}
+        with:
+          python-version: '3.10'
       - name: Compile
         id: compile
         uses: rust-build/rust-build.action@v1.4.4
