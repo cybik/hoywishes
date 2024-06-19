@@ -1,3 +1,3 @@
 #! /bin/bash
 
-sudo apt install -y python3
+apk add python3
