@@ -4,52 +4,35 @@ use crate::commands::data::Game;
 
 use url::{Url};
 
+fn contains_bytes(haystack: &[u8], needle: &[u8]) -> bool {
+    haystack.windows(needle.len()).any(|w| w == needle)
+}
+
+fn parse_wishes_urls_bytes(data: &[u8]) -> (Vec<String>, Option<Game>) {
+    let urls = data
+        .rsplit(|&b| b == b'\n')
+        .filter_map(|line| {
+            line.split(|&b| b == 0)
+                .find(|part| part.starts_with(b"1/0/"))
+                .and_then(|part| part.strip_prefix(b"1/0/"))
+        })
+        .filter(|url| contains_bytes(url, b"gacha-v") && contains_bytes(url, b"index.html"))
+        .map(|url| String::from_utf8_lossy(url).into_owned())
+        .collect::<Vec<String>>();
+
+    let game = urls
+        .first()
+        .map(|first| get_game(&Url::parse(first.as_str()).expect("Could not parse.")));
+
+    (urls, game)
+}
+
 /// Try to parse wishes URLs from the given data_2 file path
-/// 
+///
 /// Return values from most recent to the oldest cached URL
 pub fn parse_wishes_urls(data_path: impl AsRef<Path>) -> anyhow::Result<(Vec<String>, Option<Game>)> {
-    // This should be written this way
     let data = std::fs::read(data_path)?;
-    let data = String::from_utf8_lossy(&data);
-
-    // First pass: find what we think are URLs?
-    let urls_meta = data.split('\n').rev()
-
-        // And if we found one - split it by \0 char
-        .filter_map(|url| url.split('\0')
-
-        // First non-empty block (with 1/0/ prefix) is our url
-        .find(|part| part.starts_with("1/0/")))
-
-        // Strip useless 1/0/ prefix in found url
-        .filter_map(|url| url.strip_prefix("1/0/"))
-
-        // And convert &str to String (owned variant)
-        .map(|url| url.to_string())
-
-        // Convert found URLs to the vector
-        .collect::<Vec<String>>();
-
-    // Second pass: get the ones we want based on filter detection.
-    let urls = urls_meta.iter()
-        // Find last line with part of url we need
-        .filter(|line| line.contains("gacha-v") && line.contains("index.html"))
-        .map(|url| url.to_string())
-        .collect::<Vec<String>>();
-
-    // Rust memory model, yey
-    let first_url = match urls.is_empty() {
-        false => Some(urls[0].clone()),
-        true => None
-    };
-
-    Ok((
-        urls,
-        match first_url {
-            None => None,
-            Some(first) => Some(get_game(&Url::parse(first.as_str()).expect("Could not parse.")))
-        }
-    ))
+    Ok(parse_wishes_urls_bytes(&data))
 }
 
 fn get_game(_url : &Url) -> Game {
@@ -95,5 +78,45 @@ pub fn build_data_url(history_url: impl AsRef<str>) -> Option<(Game, String, Str
         Err(_) => {
             None
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_wishes_urls_bytes;
+    use crate::commands::data::Game;
+
+    fn ref_parse(data: &[u8]) -> Vec<String> {
+        let data = String::from_utf8_lossy(data);
+        let urls_meta = data
+            .split('\n')
+            .rev()
+            .filter_map(|url| url.split('\0').find(|part| part.starts_with("1/0/")))
+            .filter_map(|url| url.strip_prefix("1/0/"))
+            .map(|url| url.to_string())
+            .collect::<Vec<String>>();
+        urls_meta
+            .iter()
+            .filter(|line| line.contains("gacha-v") && line.contains("index.html"))
+            .map(|url| url.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn byte_scan_matches_reference_with_binary_garbage() {
+        let mut buf = Vec::new();
+        buf.extend_from_slice(&[0xFF, 0xFE, 0x80, b'\n', 0]);
+        buf.extend_from_slice(b"1/0/https://static.example.com/ignored.png\0\n");
+        buf.extend_from_slice(
+            b"\xFF\x001/0/https://webstatic-sea.hoyoverse.com/genshin/event/e20190909gacha-v2/index.html?init_type=301\0\n",
+        );
+        buf.extend_from_slice(
+            b"\x001/0/https://webstatic-sea.hoyoverse.com/hkrpg/event/e20211215gacha-v2/index.html?default_gacha_type=11\0\n",
+        );
+
+        let (urls, game) = parse_wishes_urls_bytes(&buf);
+        assert_eq!(urls, ref_parse(&buf));
+        assert_eq!(urls.len(), 2);
+        assert!(matches!(game, Some(Game::HSR)));
     }
 }

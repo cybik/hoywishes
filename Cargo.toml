@@ -38,7 +38,7 @@ strum = { version = "0.25", features = ["derive"] }
 rouille = { version = "3.6" }
 log = { version = "0.4.20" }
 simplelog = { version = "0.12.1" }
-log_buffer = "1.2.0"
+log_buffer = { git = "https://github.com/offlineartisan/rust-log_buffer", rev = "5a7792a0eabb48c2be9ed266c38b6342b75cb2cf" }
 serde = "1.0.202"
 serde_derive = "1.0.202"
 
